@@ -740,4 +740,5 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "附注": "数据审核样例3"
     }
   ],
+  "notice": [],
 }

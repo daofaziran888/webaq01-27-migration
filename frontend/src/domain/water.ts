@@ -52,12 +52,16 @@ export function getExceedingWaterRecords(): EntryRow[] {
   return listRows('water').filter((r) => isWaterExceeding(r).overall)
 }
 
-/** 触发超标报警（写入者：water→alert） */
+/** 触发超标报警（写入者：water→alert）；同一原记录重复提交只生效一次 */
 export function triggerAlertForWater(waterRow: EntryRow): EntryRow | null {
   const exceeding = isWaterExceeding(waterRow)
   if (!exceeding.overall) return null
 
   const alertRows = listRows('alert')
+  const marker = `由水质记录#${waterRow.id}自动触发`
+  const existing = alertRows.find((r) => String(r['附注'] || '').includes(marker))
+  if (existing) return existing
+
   const id = Math.max(0, ...alertRows.map((r) => Number(r.id) || 0)) + 1
   const reasons: string[] = []
   if (exceeding.dissolved) reasons.push(`溶解氧低于${DISSOLVED_OXYGEN_MIN}`)

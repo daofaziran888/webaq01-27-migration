@@ -29,6 +29,16 @@ function readStorage(): Record<string, EntryRow[]> {
 
 let cache: Record<string, EntryRow[]> | null = null
 
+// 其他标签页（例如断网重开的采样标签）写入后，本页缓存即失效，
+// 下次读取重新解析 localStorage，保证跨标签看到同一份实际采样与台账。
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY) {
+      cache = null
+    }
+  })
+}
+
 export function allRows(): Record<string, EntryRow[]> {
   if (cache === null) {
     cache = readStorage()
